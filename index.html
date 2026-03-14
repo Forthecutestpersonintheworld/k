@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Châu Ngủ Ngon 🌙</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at center,#0a0f3c,#000);
+overflow:hidden;
+font-family:sans-serif;
+color:white;
+}
+
+/* thiên hà */
+
+.galaxy{
+position:absolute;
+width:700px;
+height:700px;
+background:radial-gradient(circle,rgba(255,255,255,0.25),rgba(0,0,0,0));
+border-radius:50%;
+filter:blur(40px);
+animation:spin 120s linear infinite;
+opacity:0.5;
+}
+
+@keyframes spin{
+from{transform:rotate(0deg);}
+to{transform:rotate(360deg);}
+}
+
+/* trăng */
+
+.moon{
+position:absolute;
+top:80px;
+left:10%;
+width:110px;
+height:110px;
+background:white;
+border-radius:50%;
+box-shadow:0 0 40px white,0 0 80px white,0 0 120px white;
+animation:moonMove 60s linear infinite alternate;
+}
+
+@keyframes moonMove{
+from{transform:translateX(0);}
+to{transform:translateX(200px);}
+}
+
+/* sao */
+
+.star{
+position:absolute;
+width:3px;
+height:3px;
+background:white;
+border-radius:50%;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-100px);opacity:0;}
+50%{opacity:1;}
+100%{transform:translateY(100vh);opacity:0;}
+}
+
+/* bụi sáng */
+
+.sparkle{
+position:absolute;
+width:4px;
+height:4px;
+background:white;
+border-radius:50%;
+animation:twinkle 2s infinite;
+}
+
+@keyframes twinkle{
+0%,100%{opacity:0.2;}
+50%{opacity:1;}
+}
+
+/* tim pixel */
+
+.pixelHeart{
+position:absolute;
+animation:floatUp 4s linear forwards;
+}
+
+@keyframes floatUp{
+0%{
+transform:translateY(0);
+opacity:1;
+}
+100%{
+transform:translateY(-400px);
+opacity:0;
+}
+}
+
+.pixelHeart canvas{
+image-rendering:pixelated;
+animation:neonPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes neonPulse{
+0%,100%{
+filter:drop-shadow(0 0 4px #ff2a9d)
+drop-shadow(0 0 8px #ff2a9d);
+}
+50%{
+filter:drop-shadow(0 0 12px #ff2a9d)
+drop-shadow(0 0 24px #ff2a9d);
+}
+}
+
+/* container */
+
+.container{
+text-align:center;
+z-index:2;
+width:90%;
+max-width:340px;
+}
+
+.card{
+position:relative;
+width:100%;
+aspect-ratio:1;
+}
+
+.card img{
+width:100%;
+height:100%;
+border-radius:20px;
+filter:brightness(30%);
+transform:scale(1);
+transition:2s;
+}
+
+.card img.reveal{
+filter:brightness(100%);
+transform:scale(1.08);
+}
+
+canvas#scratch{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+border-radius:20px;
+}
+
+.message{
+margin-top:25px;
+font-size:26px;
+opacity:0;
+transition:2s;
+}
+
+.message.show{
+opacity:1;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="galaxy"></div>
+<div class="moon"></div>
+
+<div class="container">
+
+<div class="card">
+<img id="image" src="1.png">
+<canvas id="scratch"></canvas>
+</div>
+
+<div class="message" id="msg">
+Châu là công chúa đáng iu nhất đời Thanh🌙
+</div>
+
+<audio id="music" src="1.mp3"></audio>
+
+</div>
+
+<script>
+
+/* mở khóa audio mobile */
+
+let audioUnlocked=false;
+
+document.body.addEventListener("touchstart",()=>{
+
+if(!audioUnlocked){
+
+let audio=document.getElementById("music");
+
+audio.play().then(()=>{
+audio.pause();
+audio.currentTime=0;
+}).catch(()=>{});
+
+audioUnlocked=true;
+
+}
+
+},{once:true});
+
+/* sao rơi */
+
+for(let i=0;i<80;i++){
+
+let star=document.createElement("div");
+star.className="star";
+
+star.style.left=Math.random()*100+"vw";
+star.style.animationDuration=(Math.random()*6+4)+"s";
+
+document.body.appendChild(star);
+
+}
+
+/* bụi sáng */
+
+for(let i=0;i<50;i++){
+
+let s=document.createElement("div");
+s.className="sparkle";
+
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*100+"vh";
+
+document.body.appendChild(s);
+
+}
+
+/* tạo tim pixel */
+
+function createHeart(){
+
+let wrapper=document.createElement("div");
+wrapper.className="pixelHeart";
+
+let canvas=document.createElement("canvas");
+
+canvas.width=8;
+canvas.height=8;
+
+canvas.style.width="32px";
+canvas.style.height="32px";
+
+wrapper.appendChild(canvas);
+
+let ctx=canvas.getContext("2d");
+
+let heart=[
+
+[0,1,1,0,0,1,1,0],
+[1,1,1,1,1,1,1,1],
+[1,1,1,1,1,1,1,1],
+[0,1,1,1,1,1,1,0],
+[0,0,1,1,1,1,0,0],
+[0,0,0,1,1,0,0,0],
+[0,0,0,0,0,0,0,0],
+[0,0,0,0,0,0,0,0]
+
+];
+
+for(let y=0;y<8;y++){
+for(let x=0;x<8;x++){
+
+if(heart[y][x]){
+
+ctx.fillStyle="#ff2a9d";
+ctx.fillRect(x,y,1,1);
+
+}
+
+}
+}
+
+wrapper.style.left=Math.random()*100+"vw";
+wrapper.style.bottom="0px";
+
+document.body.appendChild(wrapper);
+
+setTimeout(()=>wrapper.remove(),4000);
+
+}
+
+function hearts(){
+setInterval(createHeart,600);
+}
+
+/* thẻ cào */
+
+const canvas=document.getElementById("scratch");
+const ctx=canvas.getContext("2d");
+
+canvas.width=320;
+canvas.height=320;
+
+let drawing=false;
+let revealed=false;
+
+ctx.fillStyle="#c0c0c0";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.font="20px Arial";
+ctx.fillStyle="#333";
+ctx.fillText("Cào ở đây ✨",100,170);
+
+function scratch(x,y){
+
+ctx.globalCompositeOperation="destination-out";
+
+ctx.beginPath();
+ctx.arc(x,y,20,0,Math.PI*2);
+ctx.fill();
+
+}
+
+canvas.addEventListener("mousedown",()=>drawing=true);
+canvas.addEventListener("mouseup",()=>drawing=false);
+
+canvas.addEventListener("mousemove",(e)=>{
+
+if(!drawing) return;
+
+const rect=canvas.getBoundingClientRect();
+scratch(e.clientX-rect.left,e.clientY-rect.top);
+
+check();
+
+});
+
+/* mobile */
+
+canvas.addEventListener("touchmove",(e)=>{
+
+const rect=canvas.getBoundingClientRect();
+const touch=e.touches[0];
+
+scratch(touch.clientX-rect.left,touch.clientY-rect.top);
+
+check();
+
+});
+
+/* fade in nhạc */
+
+function fadeIn(audio){
+
+audio.volume=0;
+
+audio.play().catch(()=>{});
+
+let v=0;
+
+let i=setInterval(()=>{
+
+v+=0.02;
+
+if(v>=1){
+v=1;
+clearInterval(i);
+}
+
+audio.volume=v;
+
+},120);
+
+}
+
+/* kiểm tra cào */
+
+function check(){
+
+if(revealed) return;
+
+const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+
+let transparent=0;
+
+for(let i=3;i<pixels.length;i+=4){
+
+if(pixels[i]===0) transparent++;
+
+}
+
+if(transparent>pixels.length/8){
+
+revealed=true;
+
+document.getElementById("image").classList.add("reveal");
+document.getElementById("msg").classList.add("show");
+
+fadeIn(document.getElementById("music"));
+
+hearts();
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
